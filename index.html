@@ -41,6 +41,7 @@
           <h1>Change impact</h1>
         </div>
         <div class="right wrap" id="stats"></div>
+        <button class="primary" id="review">Build PR checklist →</button>
       </div>
       <div class="workspace panel">
         <aside class="stack">
@@ -76,9 +77,37 @@
         <pre id="preview"></pre>
       </details>
     </main>
+    <dialog id="plan" aria-labelledby="planHeading">
+      <div class="stack">
+        <div class="row">
+          <div>
+            <p class="eyebrow" id="reviewSource"></p>
+            <h2 id="planHeading">Pull request checklist</h2>
+          </div>
+          <button id="dismiss" class="right">Close</button>
+        </div>
+        <p class="muted">
+          Pick the files you changed or paste their paths, one per line. DevScope follows local imports to
+          find code and tests worth checking.
+        </p>
+        <div class="inputs">
+          <label>Project files<input type="search" id="lookup" placeholder="Filter files" /></label>
+          <label
+            >Changed paths<textarea id="paths" rows="5" maxlength="60000" spellcheck="false"></textarea>
+          </label>
+          <div id="picks"></div>
+        </div>
+        <div id="counts" role="status"></div>
+        <div class="row wrap">
+          <button id="downloadPlan" class="primary">Download Markdown ↓</button
+          ><small>Contains file paths only. Check before sharing.</small>
+        </div>
+        <div id="report"></div>
+      </div>
+    </dialog>
     <footer>
       <span>DevScope · SAEDI Labs</span
-      ><a href="https://github.com/SAEDI-in/devscope">Contribute on GitHub ↗</a>
+      ><a href="https://github.com/SAEDI-in/devscope/issues">Find an issue on GitHub ↗</a>
     </footer>
     <div id="notice" role="status"></div>
     <script src="ui.js"></script>

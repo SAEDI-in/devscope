@@ -33,3 +33,30 @@ test('nested Python imports respect paths', () => {
   );
   assert.equal(trace(graph.affected, 'src/lib/a.py').get('src/view/main.py'), 2);
 });
+const { reviewPlan, markdownPlan } = require('../graph.js');
+test('Review follows shortest paths, deduplicates changes and identifies possible tests', () => {
+  const graph = buildGraph(
+    new Map([
+      ['a.ts', "import './b'"],
+      ['b.ts', "import './a'"],
+      ['c.ts', "import './b'"],
+      ['tests/example.ts', "import '../c'"],
+    ]),
+  );
+  const plan = reviewPlan(graph, ['./a.ts', 'a.ts', 'b.ts', 'missing.ts']);
+  assert.deepEqual(plan.changed, ['a.ts', 'b.ts']);
+  assert.deepEqual(plan.missing, ['missing.ts']);
+  assert.deepEqual(plan.affected, [
+    ['b.ts', 'c.ts'],
+    ['b.ts', 'c.ts', 'tests/example.ts'],
+  ]);
+  assert.deepEqual(plan.tests, ['tests/example.ts']);
+  assert.match(markdownPlan(plan), /Check unmatched path/);
+});
+test('Review handles Windows paths and avoids raw HTML from filenames', () => {
+  const plan = reviewPlan(buildGraph(new Map([['src/<file>.test.ts', 'secret text']])), [
+    'src\\<file>.test.ts',
+  ]);
+  assert.deepEqual(plan.tests, ['src/<file>.test.ts']);
+  assert.doesNotMatch(markdownPlan(plan), /<file>|secret text/);
+});

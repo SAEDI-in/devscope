@@ -8,11 +8,12 @@ let graph,
   depths;
 function load(entries, title) {
   files = new Map(entries);
+  $('#paths').value = '';
   graph = buildGraph(files);
   selected = graph.names.reduce((a, b) =>
     graph.affected.get(b).length > graph.affected.get(a).length ? b : a,
   );
-  $('#project').textContent = title;
+  $('#reviewSource').textContent = $('#project').textContent = title;
   $('#search').value = '';
   $('#stats').innerHTML =
     '<span>' +
@@ -26,7 +27,7 @@ function example() {
   load(
     [
       ['db.ts', 'export const store = new Map()'],
-      ['events.ts', "import { store } from './db'\nexport const events = () => store.get('events')"],
+      ['events.ts', "import { store } from './db'\nexport const events = () => store.get('events') ?? []"],
       ['rooms.ts', "import { store } from './db'\nexport const rooms = () => store.get('rooms')"],
       ['sessions.ts', "import { store } from './db'\nexport const sessions = () => store.get('users')"],
       [
@@ -37,7 +38,10 @@ function example() {
         'server.ts',
         "import { calendar } from './calendar'\nimport { sessions } from './sessions'\nexport const data = () => [calendar(), sessions()]",
       ],
-      ['reports.ts', "import { events } from './events'\nexport const summary = () => events().length"],
+      [
+        'events.test.ts',
+        "import { test } from 'node:test'\nimport assert from 'node:assert/strict'\nimport { events } from './events'\ntest('empty calendar', () => assert.deepEqual(events(), []))",
+      ],
     ],
     'Example project / Campus API',
   );
@@ -255,3 +259,72 @@ $('#folder').onclick = () => $('#directory').click();
 $('#demo').onclick = example;
 window.addEventListener('resize', draw);
 example();
+
+function currentPlan() {
+  return reviewPlan(graph, $('#paths').value.split('\n'));
+}
+function renderPlan() {
+  const plan = currentPlan();
+  const chosen = new Set(plan.changed);
+  const query = $('#lookup').value.toLowerCase();
+  $('#picks').innerHTML =
+    graph.names
+      .filter((p) => p.toLowerCase().includes(query))
+      .map(
+        (p) =>
+          '<label><input type="checkbox" value="' +
+          e(p) +
+          '" ' +
+          (chosen.has(p) ? 'checked' : '') +
+          '>' +
+          e(p) +
+          '</label>',
+      )
+      .join('') || '<small>No matching paths.</small>';
+  $('#counts').textContent =
+    plan.changed.length +
+    ' changed · ' +
+    plan.affected.length +
+    ' affected · ' +
+    plan.tests.length +
+    (plan.tests.length === 1 ? ' potential test' : ' potential tests');
+  $('#downloadPlan').disabled = !plan.changed.length;
+  const group = (title, rows) =>
+    '<h3>' + title + '</h3>' + rows.map((text) => '<p>' + e(text) + '</p>').join('');
+  $('#report').innerHTML =
+    (plan.missing.length ? group('Unmatched paths', plan.missing) : '') +
+    (plan.changed.length
+      ? group(
+          'Tests to consider',
+          plan.tests.length ? plan.tests : ['No linked test files found. Check manually.'],
+        ) +
+        group(
+          'Why these files may be affected',
+          plan.affected.length
+            ? plan.affected.map((c) => c.join(' → '))
+            : ['No other local dependents found.'],
+        )
+      : '<p>Select a project file to begin.</p>');
+}
+$('#review').onclick = () => {
+  $('#lookup').value = '';
+  if (!$('#paths').value.trim()) $('#paths').value = selected;
+  renderPlan();
+  $('#plan').showModal();
+};
+$('#picks').onchange = ({ target }) => {
+  const plan = currentPlan();
+  const paths = new Set([...plan.changed, ...plan.missing]);
+  if (target.checked) paths.add(target.value);
+  else paths.delete(target.value);
+  $('#paths').value = [...paths].join('\n');
+  renderPlan();
+  [...$('#picks').querySelectorAll('input')]
+    .find((input) => input.value === target.value)
+    ?.focus({ preventScroll: true });
+};
+$('#paths').oninput = $('#lookup').oninput = renderPlan;
+$('#dismiss').onclick = () => $('#plan').close();
+$('#downloadPlan').onclick = () =>
+  download('devscope-review.md', markdownPlan(currentPlan()), 'text/markdown');
+if (location.hash === '#review') $('#review').click();

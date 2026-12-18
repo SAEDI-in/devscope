@@ -78,4 +78,60 @@ function trace(graph, root) {
   }
   return depths;
 }
-if (typeof module !== 'undefined') module.exports = { buildGraph, trace, normalize };
+
+// A multi-source breadth-first walk gives one shortest explanation per impacted file.
+function reviewPlan(graph, paths) {
+  const requested = [
+    ...new Set(paths.map((s) => s.trim().replaceAll('\\', '/').replace(/^\.\//, '')).filter(Boolean)),
+  ];
+  const changed = requested.filter((p) => graph.affected.has(p));
+  const missing = requested.filter((p) => !graph.affected.has(p));
+  const parent = new Map(changed.map((p) => [p, null]));
+  const queue = [...changed],
+    affected = [],
+    tests = [];
+  for (const file of queue) {
+    if (/(^|\/)(__tests__|tests?|spec)\/|(^|\/)(test_|spec_)|[._](spec|test)\.[^.]+$/i.test(file))
+      tests.push(file);
+    for (const next of graph.affected.get(file)) {
+      if (parent.has(next)) continue;
+      parent.set(next, file);
+      queue.push(next);
+      const chain = [next];
+      for (let node = file; node !== null; node = parent.get(node)) chain.unshift(node);
+      affected.push(chain);
+    }
+  }
+  return { changed, missing, affected, tests };
+}
+function markdownPlan(plan) {
+  const label = (p) =>
+    '<code>' +
+    p
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replace(/[\r\n]/g, ' ') +
+    '</code>';
+  const tasks = (list, action) => list.map((p) => '- [ ] ' + action + ' ' + label(p));
+  return [
+    '## DevScope review checklist',
+    '',
+    'Based on local import paths. Check aliases and runtime dependencies separately.',
+    '',
+    ...tasks(plan.changed, 'Review changes in'),
+    ...tasks(plan.missing, 'Check unmatched path'),
+    '',
+    '### Tests to consider',
+    ...(plan.tests.length
+      ? tasks(plan.tests, 'Run')
+      : ['- [ ] Identify relevant tests manually. No linked test files detected.']),
+    '',
+    '### Potential impact',
+    ...plan.affected.map((chain) => '- [ ] Verify ' + chain.map(label).join(' → ')),
+    ...(plan.affected.length ? [] : ['No other local dependents found.']),
+    '',
+  ].join('\n');
+}
+if (typeof module !== 'undefined')
+  module.exports = { buildGraph, trace, normalize, reviewPlan, markdownPlan };
