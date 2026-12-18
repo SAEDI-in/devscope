@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Explain when a module has no dependents",
+    "body": "Add a clear message for a module with no importers. Keep multi-hop output unchanged. Test an isolated file and one with an importer.\n\nPlease share your approach before starting and include verification steps in your pull request.",
+    "label": "good first issue"
+  },
+  {
+    "title": "Cover cycles and duplicate imports with tests",
+    "body": "Build temporary Python fixtures with a cycle, aliases and two routes to one dependent. Assert that traversal terminates and each dependent appears only once at its shortest distance.\n\nPlease share your approach before starting and include verification steps in your pull request.",
+    "label": "enhancement"
+  },
+  {
+    "title": "Add a JSON output mode for dependency paths",
+    "body": "Implement --json with the target name and an ordered array of levels. Send parse warnings to stderr so stdout is valid JSON. Test a chain and a malformed module.\n\nPlease share your approach before starting and include verification steps in your pull request.",
+    "label": "enhancement"
+  }
+]

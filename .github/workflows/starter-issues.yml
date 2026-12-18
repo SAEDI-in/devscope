@@ -1,0 +1,27 @@
+name: Open starter issues
+on:
+  push:
+    branches: [main]
+    paths: ['.github/starter-issues.json']
+permissions:
+  contents: read
+  issues: write
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Create missing starter issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/contents/.github/starter-issues.json?ref=$GITHUB_SHA" --jq .content | base64 -d > "$RUNNER_TEMP/issues.json"
+          gh issue list --repo "$REPO" --state all --limit 1000 --json title --jq '.[].title' > "$RUNNER_TEMP/titles"
+          while read -r row; do
+            title=$(jq -r '.title' <<< "$row")
+            if ! grep -Fxq -- "$title" "$RUNNER_TEMP/titles"; then
+              gh issue create --repo "$REPO" --title "$title" --body "$(jq -r '.body' <<< "$row")" --label "$(jq -r '.label' <<< "$row")"
+            fi
+          done < <(jq -c '.[]' "$RUNNER_TEMP/issues.json")
