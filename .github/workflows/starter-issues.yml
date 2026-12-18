@@ -1,4 +1,4 @@
-name: Open starter issues
+name: Refresh browser starter issues
 on:
   push:
     branches: [main]
@@ -7,21 +7,22 @@ permissions:
   contents: read
   issues: write
 jobs:
-  seed:
+  update:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Create missing starter issues
+      - name: Update only untouched starter issues from the original release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           gh api "repos/$REPO/contents/.github/starter-issues.json?ref=$GITHUB_SHA" --jq .content | base64 -d > "$RUNNER_TEMP/issues.json"
-          gh issue list --repo "$REPO" --state all --limit 1000 --json title --jq '.[].title' > "$RUNNER_TEMP/titles"
           while read -r row; do
-            title=$(jq -r '.title' <<< "$row")
-            if ! grep -Fxq -- "$title" "$RUNNER_TEMP/titles"; then
-              gh issue create --repo "$REPO" --title "$title" --body "$(jq -r '.body' <<< "$row")" --label "$(jq -r '.label' <<< "$row")"
+            number=$(jq -r '.number' <<< "$row")
+            old=$(jq -r '.previous' <<< "$row")
+            current=$(gh api "repos/$REPO/issues/$number" --jq 'select(.user.login=="github-actions[bot]" and .comments==0 and .state=="open" and .assignee==null) | .title')
+            if [[ "$current" == "$old" ]]; then
+              jq '{title,body}' <<< "$row" | gh api -X PATCH "repos/$REPO/issues/$number" --input - --silent
             fi
           done < <(jq -c '.[]' "$RUNNER_TEMP/issues.json")

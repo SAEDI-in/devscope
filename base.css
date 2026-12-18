@@ -1,0 +1,286 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font:
+    15px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  --ink: #18223a;
+  --bg: #f5f7fb;
+  --paper: #fff;
+  --line: #dce2ec;
+  --muted: #5d6a82;
+  --accent: #284ad5;
+  --tint: #edf1ff;
+  --on: #fff;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  min-height: 100vh;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(29px, 4vw, 44px);
+}
+h2 {
+  font-size: 23px;
+}
+h3 {
+  font-size: 17px;
+}
+header,
+.row,
+.right,
+.brand,
+button,
+.button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  padding: 16px 4vw;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 750;
+  font-size: 23px;
+  letter-spacing: -0.045em;
+  gap: 10px;
+}
+.brand svg {
+  width: 40px;
+  height: 40px;
+}
+.right {
+  margin-left: auto;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.stack {
+  display: grid;
+  gap: 15px;
+  align-content: start;
+  min-width: 0;
+}
+main {
+  width: min(1420px, 92%);
+  margin: 30px auto;
+}
+a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+button,
+input,
+select,
+textarea,
+.button {
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 10px 14px;
+  min-width: 0;
+}
+button,
+.button {
+  font-weight: 600;
+  cursor: pointer;
+  justify-content: center;
+  gap: 7px;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+button:hover,
+.button:hover {
+  border-color: var(--accent);
+  background: var(--tint);
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+button.primary,
+.button.primary {
+  color: var(--on);
+  background: var(--accent);
+  border-color: transparent;
+}
+button.primary:hover,
+.button.primary:hover {
+  filter: brightness(1.12);
+}
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+button.ghost:hover,
+button.active {
+  color: var(--accent);
+  background: var(--tint);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+input,
+textarea,
+select {
+  width: 100%;
+}
+input[type='checkbox'] {
+  width: auto;
+  accent-color: var(--accent);
+}
+textarea {
+  resize: vertical;
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+label input,
+label select,
+label textarea {
+  font-weight: 400;
+}
+.muted,
+small {
+  color: var(--muted);
+}
+small {
+  font-size: 13px;
+}
+.eyebrow {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+.panel,
+dialog {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+dialog {
+  color: inherit;
+  width: min(540px, 95%);
+  padding: 25px;
+  box-shadow: 0 18px 80px #10193730;
+}
+dialog::backdrop {
+  background: #08132980;
+}
+.danger {
+  color: #b12938;
+}
+.pad {
+  padding: 24px;
+}
+.pill {
+  display: inline-flex;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 30px;
+  align-items: center;
+  gap: 7px;
+}
+[hidden] {
+  display: none !important;
+}
+#notice {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  max-width: 90vw;
+  border-radius: 12px;
+  padding: 13px 20px;
+  z-index: 20;
+  box-shadow: 0 2px 15px #0002;
+}
+#notice:empty {
+  display: none;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 4vw 30px;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  header {
+    gap: 10px;
+    padding: 14px 4%;
+  }
+  button,
+  .button {
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand svg {
+    width: 32px;
+    height: 32px;
+  }
+  .row,
+  .right {
+    gap: 8px;
+  }
+  main {
+    margin: 20px auto;
+  }
+  .pad {
+    padding: 17px;
+  }
+  .desktop {
+    display: none !important;
+  }
+}
