@@ -2,7 +2,7 @@
 
 Explore how a code change could affect other files.
 
-**[Open DevScope in your browser](https://saedi-in.github.io/devscope/)** · [Find an issue](https://github.com/SAEDI-in/devscope/issues)
+**[Open DevScope in your browser](https://saedi.in/labs/devscope/)** · [Find an issue](https://github.com/SAEDI-in/devscope/issues)
 
 ![DevScope browser interface](preview.png)
 

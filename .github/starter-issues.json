@@ -1,20 +1,20 @@
 [
   {
     "number": 1,
-    "previous": "Explain when a module has no dependents",
+    "previous": "Explain isolated modules in the graph",
     "title": "Explain isolated modules in the graph",
-    "body": "When no dependents are found, show an action to switch to Imports and a short explanation of local-only matching. Check a standalone module and a module with dependencies.\n\nTry the app at https://saedi-in.github.io/devscope/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
+    "body": "When no dependents are found, show an action to switch to Imports and a short explanation of local-only matching. Check a standalone module and a module with dependencies.\n\nTry the app at https://saedi.in/labs/devscope/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
   },
   {
     "number": 2,
-    "previous": "Cover cycles and duplicate imports with tests",
+    "previous": "Show circular dependencies on the graph",
     "title": "Show circular dependencies on the graph",
-    "body": "Draw the closing edge of a cycle and add a keyboard-accessible way to inspect the cycle. Test a two-node loop and a diamond with no loop.\n\nTry the app at https://saedi-in.github.io/devscope/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
+    "body": "Draw the closing edge of a cycle and add a keyboard-accessible way to inspect the cycle. Test a two-node loop and a diamond with no loop.\n\nTry the app at https://saedi.in/labs/devscope/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
   },
   {
     "number": 3,
-    "previous": "Add a JSON output mode for dependency paths",
+    "previous": "Export an SVG of the current graph",
     "title": "Export an SVG of the current graph",
-    "body": "Export a standalone SVG matching the current selection, direction and readable theme. Escape labels and test non-ASCII file names and larger graphs.\n\nTry the app at https://saedi-in.github.io/devscope/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
+    "body": "Export a standalone SVG matching the current selection, direction and readable theme. Escape labels and test non-ASCII file names and larger graphs.\n\nTry the app at https://saedi.in/labs/devscope/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
   }
 ]
